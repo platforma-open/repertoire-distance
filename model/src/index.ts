@@ -197,7 +197,7 @@ export const platforma = BlockModelV3.create({ dataModel: blockDataModel, kind }
   // side in `contextDomain`, so a plain sample-metadata column is discovered
   // once per side and enters the frame qualified for it.
   .plugin(heatmap, {
-    anchorColumns: (ctx) => ctx.outputs?.resolve("pf")?.getPColumns(),
+    anchorColumns: (ctx) => ctx.outputs?.resolve("pf"),
   })
 
   .args<BlockArgs>((data) => {
