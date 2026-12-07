@@ -163,9 +163,6 @@ importers:
       '@platforma-sdk/model':
         specifier: 'catalog:'
         version: 1.97.0
-      '@types/node':
-        specifier: '*'
-        version: 24.5.2
       typescript:
         specifier: '*'
         version: 5.9.3
@@ -179,6 +176,12 @@ importers:
       '@platforma-sdk/block-tools':
         specifier: 'catalog:'
         version: 2.16.17(@types/node@24.5.2)
+      '@types/node':
+        specifier: '*'
+        version: 24.5.2
+      vitest:
+        specifier: 'catalog:'
+        version: 2.1.9(@types/node@24.5.2)(lightningcss@1.32.0)(sass-embedded@1.89.2)
 
   software:
     devDependencies:
@@ -209,7 +212,7 @@ importers:
         version: 1.4.0
       '@platforma-sdk/test':
         specifier: 'catalog:'
-        version: 1.97.3(@bytecodealliance/preview2-shim@0.17.9)(@types/node@24.19.4)(vite@5.4.20(@types/node@24.19.4)(lightningcss@1.32.0)(sass-embedded@1.89.2))
+        version: 1.97.3(@bytecodealliance/preview2-shim@0.17.9)(@types/node@24.19.4)(vite@8.0.13(@types/node@24.19.4)(sass-embedded@1.89.2)(yaml@2.9.1))
       vitest:
         specifier: 'catalog:'
         version: 2.1.9(@types/node@24.19.4)(lightningcss@1.32.0)(sass-embedded@1.89.2)
@@ -4941,10 +4944,6 @@ packages:
     resolution: {integrity: sha512-adbxcyWV46qiHyvSp50TKt05tB4tK3HcmF7/nxfAdhnox83seTDbwnaqKO4sXRy7roHAIFqJP/Rw/AuEbX61LA==}
     engines: {node: '>=6'}
 
-  expect-type@1.2.2:
-    resolution: {integrity: sha512-JhFGDVJ7tmDJItKhYgJCGLOWjuK9vPxiXoUFLwLDc99NlmklilbiQJwoctZtt13+xMw91MCk/REan6MWHqDjyA==}
-    engines: {node: '>=12.0.0'}
-
   expect-type@1.3.0:
     resolution: {integrity: sha512-knvyeauYhqjOYvQ66MznSMs83wmHrCycNEN6Ao+2AeYEfxUIkuiVxdEa1qlGEPK+We3n0THiDciYSsCcgW/DoA==}
     engines: {node: '>=12.0.0'}
@@ -5425,9 +5424,6 @@ packages:
 
   lru-cache@5.1.1:
     resolution: {integrity: sha512-KpNARQA3Iwv+jTA0utUVVbrh+Jlrr1Fv0e56GGzAFOXN7dk/FviaDW8LHmK52DlcH4WP2n6gI8vN1aesBFgo9w==}
-
-  magic-string@0.30.19:
-    resolution: {integrity: sha512-2N21sPY9Ws53PZvsEpVtNuSW+ScYbQdp4b9qUaL+9QkHUrGFKo56Lg9Emg5s9V/qrtNBmiR01sYhUOwu3H+VOw==}
 
   magic-string@0.30.21:
     resolution: {integrity: sha512-vd2F4YUyEXKGcLHoq+TEyCjxueSeHnFxyyjNp80yg0XV4vUhnDer/lvvlqM/arB5bXQN5K2/3oinyCRyx8T2CQ==}
@@ -9437,35 +9433,6 @@ snapshots:
       commander: 15.0.0
       winston: 3.17.0
 
-  '@platforma-sdk/test@1.97.3(@bytecodealliance/preview2-shim@0.17.9)(@types/node@24.19.4)(vite@5.4.20(@types/node@24.19.4)(lightningcss@1.32.0)(sass-embedded@1.89.2))':
-    dependencies:
-      '@milaboratories/computable': 2.9.10
-      '@milaboratories/pl-client': 3.28.4
-      '@milaboratories/pl-middle-layer': 2.13.1(@bytecodealliance/preview2-shim@0.17.9)(@types/node@24.19.4)
-      '@milaboratories/pl-tree': 1.18.15
-      '@milaboratories/test-helpers': 1.2.8
-      '@platforma-sdk/model': 1.97.0
-      '@vitest/coverage-istanbul': 4.1.12(vitest@2.1.9(@types/node@24.19.4)(lightningcss@1.32.0)(sass-embedded@1.89.2))
-      vitest: 4.1.12(@types/node@24.19.4)(@vitest/coverage-istanbul@4.1.12)(vite@5.4.20(@types/node@24.19.4)(lightningcss@1.32.0)(sass-embedded@1.89.2))
-    transitivePeerDependencies:
-      - '@bytecodealliance/preview2-shim'
-      - '@edge-runtime/vm'
-      - '@opentelemetry/api'
-      - '@types/node'
-      - '@vitest/browser-playwright'
-      - '@vitest/browser-preview'
-      - '@vitest/browser-webdriverio'
-      - '@vitest/coverage-v8'
-      - '@vitest/ui'
-      - bare-buffer
-      - encoding
-      - happy-dom
-      - jsdom
-      - msw
-      - react-native-b4a
-      - supports-color
-      - vite
-
   '@platforma-sdk/test@1.97.3(@bytecodealliance/preview2-shim@0.17.9)(@types/node@24.19.4)(vite@8.0.13(@types/node@24.19.4)(sass-embedded@1.89.2)(yaml@2.9.1))':
     dependencies:
       '@milaboratories/computable': 2.9.10
@@ -9474,7 +9441,7 @@ snapshots:
       '@milaboratories/pl-tree': 1.18.15
       '@milaboratories/test-helpers': 1.2.8
       '@platforma-sdk/model': 1.97.0
-      '@vitest/coverage-istanbul': 4.1.12(vitest@4.1.12)
+      '@vitest/coverage-istanbul': 4.1.12(vitest@2.1.9(@types/node@24.19.4)(lightningcss@1.32.0)(sass-embedded@1.89.2))
       vitest: 4.1.12(@types/node@24.19.4)(@vitest/coverage-istanbul@4.1.12)(vite@8.0.13(@types/node@24.19.4)(sass-embedded@1.89.2)(yaml@2.9.1))
     transitivePeerDependencies:
       - '@bytecodealliance/preview2-shim'
@@ -12491,22 +12458,6 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@vitest/coverage-istanbul@4.1.12(vitest@4.1.12)':
-    dependencies:
-      '@babel/core': 7.29.0
-      '@istanbuljs/schema': 0.1.6
-      '@jridgewell/gen-mapping': 0.3.13
-      '@jridgewell/trace-mapping': 0.3.31
-      istanbul-lib-coverage: 3.2.2
-      istanbul-lib-report: 3.0.1
-      istanbul-reports: 3.2.0
-      magicast: 0.5.2
-      obug: 2.1.4
-      tinyrainbow: 3.1.0
-      vitest: 4.1.12(@types/node@24.19.4)(@vitest/coverage-istanbul@4.1.12)(vite@5.4.20(@types/node@24.19.4)(lightningcss@1.32.0)(sass-embedded@1.89.2))
-    transitivePeerDependencies:
-      - supports-color
-
   '@vitest/expect@2.1.9':
     dependencies:
       '@vitest/spy': 2.1.9
@@ -12531,13 +12482,13 @@ snapshots:
     optionalDependencies:
       vite: 5.4.20(@types/node@24.19.4)(lightningcss@1.32.0)(sass-embedded@1.89.2)
 
-  '@vitest/mocker@4.1.12(vite@5.4.20(@types/node@24.19.4)(lightningcss@1.32.0)(sass-embedded@1.89.2))':
+  '@vitest/mocker@2.1.9(vite@5.4.20(@types/node@24.5.2)(lightningcss@1.32.0)(sass-embedded@1.89.2))':
     dependencies:
-      '@vitest/spy': 4.1.12
+      '@vitest/spy': 2.1.9
       estree-walker: 3.0.3
       magic-string: 0.30.21
     optionalDependencies:
-      vite: 5.4.20(@types/node@24.19.4)(lightningcss@1.32.0)(sass-embedded@1.89.2)
+      vite: 5.4.20(@types/node@24.5.2)(lightningcss@1.32.0)(sass-embedded@1.89.2)
 
   '@vitest/mocker@4.1.12(vite@8.0.13(@types/node@24.19.4)(sass-embedded@1.89.2)(yaml@2.9.1))':
     dependencies:
@@ -13421,8 +13372,6 @@ snapshots:
       signal-exit: 3.0.7
       strip-eof: 1.0.0
 
-  expect-type@1.2.2: {}
-
   expect-type@1.3.0: {}
 
   exsolve@1.0.8: {}
@@ -13895,10 +13844,6 @@ snapshots:
   lru-cache@5.1.1:
     dependencies:
       yallist: 3.1.1
-
-  magic-string@0.30.19:
-    dependencies:
-      '@jridgewell/sourcemap-codec': 1.5.5
 
   magic-string@0.30.21:
     dependencies:
@@ -14918,6 +14863,24 @@ snapshots:
       - supports-color
       - terser
 
+  vite-node@2.1.9(@types/node@24.5.2)(lightningcss@1.32.0)(sass-embedded@1.89.2):
+    dependencies:
+      cac: 6.7.14
+      debug: 4.4.3
+      es-module-lexer: 1.7.0
+      pathe: 1.1.2
+      vite: 5.4.20(@types/node@24.5.2)(lightningcss@1.32.0)(sass-embedded@1.89.2)
+    transitivePeerDependencies:
+      - '@types/node'
+      - less
+      - lightningcss
+      - sass
+      - sass-embedded
+      - stylus
+      - sugarss
+      - supports-color
+      - terser
+
   vite-plugin-commonjs@0.10.4:
     dependencies:
       acorn: 8.16.0
@@ -14988,10 +14951,21 @@ snapshots:
   vite@5.4.20(@types/node@24.19.4)(lightningcss@1.32.0)(sass-embedded@1.89.2):
     dependencies:
       esbuild: 0.21.5
-      postcss: 8.5.15
+      postcss: 8.5.34
       rollup: 4.52.0
     optionalDependencies:
       '@types/node': 24.19.4
+      fsevents: 2.3.3
+      lightningcss: 1.32.0
+      sass-embedded: 1.89.2
+
+  vite@5.4.20(@types/node@24.5.2)(lightningcss@1.32.0)(sass-embedded@1.89.2):
+    dependencies:
+      esbuild: 0.21.5
+      postcss: 8.5.34
+      rollup: 4.52.0
+    optionalDependencies:
+      '@types/node': 24.5.2
       fsevents: 2.3.3
       lightningcss: 1.32.0
       sass-embedded: 1.89.2
@@ -15033,8 +15007,8 @@ snapshots:
       '@vitest/utils': 2.1.9
       chai: 5.3.3
       debug: 4.4.3
-      expect-type: 1.2.2
-      magic-string: 0.30.19
+      expect-type: 1.3.0
+      magic-string: 0.30.21
       pathe: 1.1.2
       std-env: 3.9.0
       tinybench: 2.9.0
@@ -15057,33 +15031,40 @@ snapshots:
       - supports-color
       - terser
 
-  vitest@4.1.12(@types/node@24.19.4)(@vitest/coverage-istanbul@4.1.12)(vite@5.4.20(@types/node@24.19.4)(lightningcss@1.32.0)(sass-embedded@1.89.2)):
+  vitest@2.1.9(@types/node@24.5.2)(lightningcss@1.32.0)(sass-embedded@1.89.2):
     dependencies:
-      '@vitest/expect': 4.1.12
-      '@vitest/mocker': 4.1.12(vite@5.4.20(@types/node@24.19.4)(lightningcss@1.32.0)(sass-embedded@1.89.2))
-      '@vitest/pretty-format': 4.1.12
-      '@vitest/runner': 4.1.12
-      '@vitest/snapshot': 4.1.12
-      '@vitest/spy': 4.1.12
-      '@vitest/utils': 4.1.12
-      es-module-lexer: 2.0.0
+      '@vitest/expect': 2.1.9
+      '@vitest/mocker': 2.1.9(vite@5.4.20(@types/node@24.5.2)(lightningcss@1.32.0)(sass-embedded@1.89.2))
+      '@vitest/pretty-format': 2.1.9
+      '@vitest/runner': 2.1.9
+      '@vitest/snapshot': 2.1.9
+      '@vitest/spy': 2.1.9
+      '@vitest/utils': 2.1.9
+      chai: 5.3.3
+      debug: 4.4.3
       expect-type: 1.3.0
       magic-string: 0.30.21
-      obug: 2.1.4
-      pathe: 2.0.3
-      picomatch: 4.0.4
-      std-env: 4.1.0
+      pathe: 1.1.2
+      std-env: 3.9.0
       tinybench: 2.9.0
-      tinyexec: 1.1.1
-      tinyglobby: 0.2.16
-      tinyrainbow: 3.1.0
-      vite: 5.4.20(@types/node@24.19.4)(lightningcss@1.32.0)(sass-embedded@1.89.2)
+      tinyexec: 0.3.2
+      tinypool: 1.1.1
+      tinyrainbow: 1.2.0
+      vite: 5.4.20(@types/node@24.5.2)(lightningcss@1.32.0)(sass-embedded@1.89.2)
+      vite-node: 2.1.9(@types/node@24.5.2)(lightningcss@1.32.0)(sass-embedded@1.89.2)
       why-is-node-running: 2.3.0
     optionalDependencies:
-      '@types/node': 24.19.4
-      '@vitest/coverage-istanbul': 4.1.12(vitest@2.1.9(@types/node@24.19.4)(lightningcss@1.32.0)(sass-embedded@1.89.2))
+      '@types/node': 24.5.2
     transitivePeerDependencies:
+      - less
+      - lightningcss
       - msw
+      - sass
+      - sass-embedded
+      - stylus
+      - sugarss
+      - supports-color
+      - terser
 
   vitest@4.1.12(@types/node@24.19.4)(@vitest/coverage-istanbul@4.1.12)(vite@8.0.13(@types/node@24.19.4)(sass-embedded@1.89.2)(yaml@2.9.1)):
     dependencies:
@@ -15109,7 +15090,7 @@ snapshots:
       why-is-node-running: 2.3.0
     optionalDependencies:
       '@types/node': 24.19.4
-      '@vitest/coverage-istanbul': 4.1.12(vitest@4.1.12)
+      '@vitest/coverage-istanbul': 4.1.12(vitest@2.1.9(@types/node@24.19.4)(lightningcss@1.32.0)(sass-embedded@1.89.2))
     transitivePeerDependencies:
       - msw
 

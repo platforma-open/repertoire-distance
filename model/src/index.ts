@@ -1,5 +1,4 @@
 import type { GraphMakerState } from "@milaboratories/graph-maker";
-import type { MetricUI } from "@platforma-open/milaboratories.repertoire-distance-2.kind";
 import { kind } from "@platforma-open/milaboratories.repertoire-distance-2.kind";
 import type {
   DatasetOption,
@@ -17,8 +16,11 @@ import {
   isHiddenFromUIColumn,
   isPColumnSpec,
 } from "@platforma-sdk/model";
+import { createDefaultMetrics } from "./metrics";
+import { applyParams, deriveTemplateParams } from "./params";
 import type { BlockArgs, BlockData, LegacyBlockArgs, LegacyBlockUiState } from "./types";
 
+export * from "./metrics";
 export * from "./types";
 
 const defaultGraphState = (): GraphMakerState => ({
@@ -35,98 +37,6 @@ const defaultGraphState = (): GraphMakerState => ({
   },
 });
 
-export const createDefaultMetrics = (): MetricUI[] => [
-  {
-    id: "f1-cdr3ntvj",
-    type: "F1",
-    intersection: "CDR3ntVJ",
-    downsampling: { type: "hypergeometric", valueChooser: "auto" },
-    isExpanded: false,
-  },
-  {
-    id: "f2-cdr3ntvj",
-    type: "F2",
-    intersection: "CDR3ntVJ",
-    downsampling: { type: "hypergeometric", valueChooser: "auto" },
-    isExpanded: false,
-  },
-  {
-    id: "jaccard-cdr3ntvj",
-    type: "jaccard",
-    intersection: "CDR3ntVJ",
-    downsampling: { type: "hypergeometric", valueChooser: "auto" },
-    isExpanded: false,
-  },
-  {
-    id: "d-cdr3ntvj",
-    type: "D",
-    intersection: "CDR3ntVJ",
-    downsampling: { type: "hypergeometric", valueChooser: "auto" },
-    isExpanded: false,
-  },
-  {
-    id: "shared-cdr3ntvj",
-    type: "sharedClonotypes",
-    intersection: "CDR3ntVJ",
-    downsampling: { type: "hypergeometric", valueChooser: "auto" },
-    isExpanded: false,
-  },
-  {
-    id: "correlation-cdr3ntvj",
-    type: "correlation",
-    intersection: "CDR3ntVJ",
-    downsampling: { type: "hypergeometric", valueChooser: "auto" },
-    isExpanded: false,
-  },
-];
-
-// Peptide inputs have no V/J genes — sequence-only intersections only. Use
-// amino-acid sequences as the default (most common for peptide discovery).
-export const createPeptideMetrics = (): MetricUI[] => [
-  {
-    id: "f1-cdr3aa",
-    type: "F1",
-    intersection: "CDR3aa",
-    downsampling: { type: "hypergeometric", valueChooser: "auto" },
-    isExpanded: false,
-  },
-  {
-    id: "f2-cdr3aa",
-    type: "F2",
-    intersection: "CDR3aa",
-    downsampling: { type: "hypergeometric", valueChooser: "auto" },
-    isExpanded: false,
-  },
-  {
-    id: "jaccard-cdr3aa",
-    type: "jaccard",
-    intersection: "CDR3aa",
-    downsampling: { type: "hypergeometric", valueChooser: "auto" },
-    isExpanded: false,
-  },
-  {
-    id: "d-cdr3aa",
-    type: "D",
-    intersection: "CDR3aa",
-    downsampling: { type: "hypergeometric", valueChooser: "auto" },
-    isExpanded: false,
-  },
-  {
-    id: "shared-cdr3aa",
-    type: "sharedClonotypes",
-    intersection: "CDR3aa",
-    downsampling: { type: "hypergeometric", valueChooser: "auto" },
-    isExpanded: false,
-  },
-  {
-    id: "correlation-cdr3aa",
-    type: "correlation",
-    intersection: "CDR3aa",
-    downsampling: { type: "hypergeometric", valueChooser: "auto" },
-    isExpanded: false,
-  },
-];
-
 // V1 stored only the synthesized "Repertoire Distance – {dataset}" string in
 // `uiState.blockTitle`. Parse it back to seed `datasetLabel` so the subtitle
 // stays populated for legacy projects without requiring the user to re-touch
@@ -137,7 +47,7 @@ function parseLegacyDatasetLabel(legacy: string | undefined): string | undefined
   return legacy.slice(LEGACY_TITLE_PREFIX.length).trim() || undefined;
 }
 
-const blockDataModel = new DataModelBuilder({ kind })
+export const blockDataModel = new DataModelBuilder({ kind })
   .from<BlockData>("V20260519")
   .upgradeLegacy<LegacyBlockArgs, LegacyBlockUiState>(({ args, uiState }) => ({
     abundanceRef: args?.abundanceRef,
@@ -149,16 +59,15 @@ const blockDataModel = new DataModelBuilder({ kind })
     lastAppliedModality: "antibody_tcr",
     graphState: uiState?.graphState ?? defaultGraphState(),
   }))
-  // A block created from a template starts on the params its kind accepted;
-  // one created by hand gets the default metric set and an unpicked input.
-  // `datasetLabel` stays unset either way — the UI snapshots it from the
-  // dataset options once they resolve.
-  .init(({ params }) => ({
-    abundanceRef: params?.abundanceRef,
-    filterRef: params?.filterRef,
-    metrics: params?.metrics ?? createDefaultMetrics(),
-    lastAppliedModality: params?.lastAppliedModality,
-    customBlockLabel: params?.customBlockLabel ?? "",
+  // The defaults: the default metric set and an unpicked input. A block created
+  // from params gets them through `applyParams` on top of these. `datasetLabel`
+  // stays unset — the UI snapshots it from the dataset options once they resolve.
+  .init(() => ({
+    abundanceRef: undefined,
+    filterRef: undefined,
+    metrics: createDefaultMetrics(),
+    lastAppliedModality: undefined,
+    customBlockLabel: "",
     datasetLabel: undefined,
     graphState: defaultGraphState(),
   }));
@@ -189,17 +98,9 @@ export const platforma = BlockModelV3.create({ dataModel: blockDataModel, kind }
     };
   })
 
-  // Inverse of the kind's init-params contract. `lastAppliedModality` travels
-  // with `metrics` because it is what stops the UI from reseeding the list on
-  // the applied input. `datasetLabel` is re-snapshotted from the dataset
-  // options, and `graphState` is heatmap view state.
-  .templateParams((data) => ({
-    abundanceRef: data.abundanceRef,
-    filterRef: data.filterRef,
-    metrics: data.metrics,
-    lastAppliedModality: data.lastAppliedModality,
-    customBlockLabel: data.customBlockLabel,
-  }))
+  .templateParams(deriveTemplateParams)
+
+  .applyParams(applyParams)
 
   // Each abundance carries its subset columns (e.g. Repertoire Labeling labels) as filters.
   .output(
