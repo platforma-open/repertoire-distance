@@ -51,16 +51,22 @@ function optionLabel(ref: PlRef, filterRef: PlRef | undefined): string | undefin
   return (filter ?? option?.primary)?.label;
 }
 
-// A block created from a template arrives with `abundanceRef` already set but
-// no label snapshot, which only the setter below writes. Take it from the
-// options as soon as they resolve, so the subtitle is right without the user
-// re-opening the picker.
+// The label of the picked input and subset, once the options resolve.
+const pickedLabel = computed(() => {
+  const { abundanceRef, filterRef } = app.model.data;
+  return abundanceRef ? optionLabel(abundanceRef, filterRef) : undefined;
+});
+
+// Only the setter below snapshots the label, so data written without it has
+// none: a block created from a template, or params that change the input or
+// subset (`applyParams` clears the label then). Refill the snapshot from the
+// options whenever it differs from the picked input's label, so the subtitle
+// is right without the user re-opening the picker. Writing only on a
+// difference keeps the watcher from re-triggering itself.
 watch(
-  () => [app.model.data.abundanceRef, app.model.outputs.abundanceOptions] as const,
-  ([ref]) => {
-    if (!ref || app.model.data.datasetLabel !== undefined) return;
-    const label = optionLabel(ref, app.model.data.filterRef);
-    if (label !== undefined) app.model.data.datasetLabel = label;
+  [pickedLabel, () => app.model.data.datasetLabel],
+  ([label, stored]) => {
+    if (label !== undefined && label !== stored) app.model.data.datasetLabel = label;
   },
   { immediate: true },
 );
