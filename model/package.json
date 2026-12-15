@@ -1,6 +1,6 @@
 {
   "name": "@platforma-open/milaboratories.repertoire-distance-2.model",
-  "version": "2.4.1",
+  "version": "2.5.0",
   "private": true,
   "description": "Block model",
   "type": "module",

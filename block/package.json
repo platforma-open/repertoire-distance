@@ -1,6 +1,6 @@
 {
   "name": "@platforma-open/milaboratories.repertoire-distance-2",
-  "version": "2.4.1",
+  "version": "2.5.0",
   "files": [
     "dist",
     "block-pack"

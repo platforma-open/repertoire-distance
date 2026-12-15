@@ -1,5 +1,14 @@
 # @platforma-open/milaboratories.repertoire-distance.ui
 
+## 2.5.0
+
+### Patch Changes
+
+- eef8a0e: Update the SDK to model and ui-vue 1.97.0. The metric card drops its unused model default, which the newer Vue types reject.
+- Updated dependencies [985d934]
+- Updated dependencies [eef8a0e]
+  - @platforma-open/milaboratories.repertoire-distance-2.model@2.5.0
+
 ## 2.4.1
 
 ### Patch Changes

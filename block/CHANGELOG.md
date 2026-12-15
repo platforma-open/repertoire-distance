@@ -1,5 +1,12 @@
 # @platforma-open/milaboratories.repertoire-distance
 
+## 2.5.0
+
+### Patch Changes
+
+- 985d934: Declare `applyParams`, so params can be written onto an existing block as well as a new one. The input, subset, metric list, modality and custom label come from the params; the heatmap view state is kept, and the input label is kept unless the input changes.
+- eef8a0e: Update the SDK to model and ui-vue 1.97.0. The metric card drops its unused model default, which the newer Vue types reject.
+
 ## 2.4.1
 
 ### Patch Changes

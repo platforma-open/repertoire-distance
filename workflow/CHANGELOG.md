@@ -1,5 +1,7 @@
 # @platforma-open/milaboratories.repertoire-distance.workflow
 
+## 2.5.0
+
 ## 2.4.1
 
 ### Patch Changes
