@@ -15,10 +15,14 @@ distanceRam := func(metrics, isSingleCell) {
 		atLeast(f.gib(16)).staticFallback(f.gib(16))
 }
 
-// The output has at most one row per ordered sample pair and metric.
-restoreLabelsRam := func(samples, metrics) {
-	ram := 2 * units.GiB + samples * samples * metrics * units.KiB
-	return ram < 8 * units.GiB ? 8 * units.GiB : ram
+// The mapping includes samples removed by the subset. Size the replacement
+// table from its actual TSV lines, including one conservative header line.
+// PTabler passes memory through template metadata, so send the serializable AST.
+restoreLabelsRam := func(hasBlobSize) {
+	if !hasBlobSize {
+		return 8 * units.GiB
+	}
+	return f.astOf(f.lineCount().times(units.KiB).plus(f.gib(2)).atLeast(f.gib(8)))
 }
 
 export { distanceRam: distanceRam, restoreLabelsRam: restoreLabelsRam }

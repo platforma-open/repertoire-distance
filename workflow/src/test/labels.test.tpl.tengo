@@ -1,0 +1,24 @@
+self := import("@platforma-sdk/workflow-tengo:tpl")
+smart := import("@platforma-sdk/workflow-tengo:smart")
+pt := import("@platforma-sdk/workflow-tengo:pt")
+assets := import("@platforma-sdk/workflow-tengo:assets")
+render := import("@platforma-sdk/workflow-tengo:render")
+labels := assets.importTemplate(":deanonimization")
+
+self.defineOutputs("row")
+self.body(func(inputs) {
+	source := pt.workflow().cpu(1).mem("1GiB")
+	source.frame("sample1\tsample2\tmetric\tvalue\na\tb\tF1 CDR3aa\t0.25\n", {
+		xsvType: "tsv", inferSchema: false
+	}).save("subset.tsv")
+	result := render.createEphemeral(labels, {
+		runDistanceResult: source.run().getFile("subset.tsv"),
+		mapping: smart.createJsonResource({ a: "first", b: "second", c: "excluded" }),
+		metrics: [{ type: "F1", intersection: "CDR3aa" }],
+		isPeptide: false
+	})
+	check := pt.workflow().cpu(1).mem("1GiB")
+	check.frame(result.output("deanonimizedTsv"), {xsvType: "tsv", inferSchema: false}).
+		saveContent("row.ndjson")
+	return { row: check.run().getFileContent("row.ndjson") }
+})

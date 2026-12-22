@@ -1,5 +1,6 @@
 test := import("@platforma-sdk/workflow-tengo:test")
 units := import("@platforma-sdk/workflow-tengo:units")
+json := import("json")
 f := import("@platforma-sdk/workflow-tengo:exec.formula")
 resources := import(":resources")
 
@@ -21,6 +22,11 @@ TestDistanceMemory := func() {
 }
 
 TestLabelMemory := func() {
-	test.isEqual(8 * units.GiB, resources.restoreLabelsRam(0, 0))
-	test.isEqual(2 * units.GiB + 24000000 * units.KiB, resources.restoreLabelsRam(1000, 24))
+	// Round-trip through the same type of metadata used by the workflow.
+	ram := json.decode(json.encode(resources.restoreLabelsRam(true)))
+	// A subset retaining 10 of 1,000 samples produces 10² × 24 rows.
+	test.isEqual(8 * units.GiB, evaluate(ram, 2401))
+	test.isEqual(8 * units.GiB, evaluate(ram, 1))
+	test.isEqual(2 * units.GiB + 24000001 * units.KiB, evaluate(ram, 24000001))
+	test.isEqual(8 * units.GiB, resources.restoreLabelsRam(false))
 }

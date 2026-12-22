@@ -1,5 +1,6 @@
 self := import("@platforma-sdk/workflow-tengo:tpl")
 smart := import("@platforma-sdk/workflow-tengo:smart")
+feats := import("@platforma-sdk/workflow-tengo:feats")
 resources := import(":resources")
 pt := import("@platforma-sdk/workflow-tengo:pt")
 maps := import("@platforma-sdk/workflow-tengo:maps")
@@ -107,7 +108,7 @@ self.body(func(args) {
 	if !is_undefined(processedTsv) {
 		// Process TSV file using pt
 		metrics := is_undefined(args.metrics) ? [] : args.metrics
-		wf := pt.workflow().mem(resources.restoreLabelsRam(len(mappingJson), len(metrics))).cpu(2)
+		wf := pt.workflow().mem(resources.restoreLabelsRam(feats.hasBlobSize)).cpu(2)
 		
 		df := wf.frame(processedTsv, {
 			xsvType: "tsv",
