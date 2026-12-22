@@ -1,5 +1,6 @@
 self := import("@platforma-sdk/workflow-tengo:tpl")
 smart := import("@platforma-sdk/workflow-tengo:smart")
+resources := import(":resources")
 pt := import("@platforma-sdk/workflow-tengo:pt")
 maps := import("@platforma-sdk/workflow-tengo:maps")
 
@@ -105,7 +106,8 @@ self.body(func(args) {
 	deanonimizedTsv := processedTsv
 	if !is_undefined(processedTsv) {
 		// Process TSV file using pt
-		wf := pt.workflow().mem("8GiB").cpu(2)
+		metrics := is_undefined(args.metrics) ? [] : args.metrics
+		wf := pt.workflow().mem(resources.restoreLabelsRam(len(mappingJson), len(metrics))).cpu(2)
 		
 		df := wf.frame(processedTsv, {
 			xsvType: "tsv",
@@ -118,7 +120,7 @@ self.body(func(args) {
 			buildReplaceExpression(pt.col("sample2"), mappingJson).alias("sample2"),
 			buildReplaceExpression(
 				pt.col("metric"),
-				buildMetricMapping(is_undefined(args.metrics) ? [] : args.metrics, isPeptide)
+				buildMetricMapping(metrics, isPeptide)
 			).alias("metric")
 		)
 		

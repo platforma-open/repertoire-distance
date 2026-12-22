@@ -1,4 +1,5 @@
 self := import("@platforma-sdk/workflow-tengo:tpl")
+resources := import(":resources")
 exec := import("@platforma-sdk/workflow-tengo:exec")
 assets := import("@platforma-sdk/workflow-tengo:assets")
 canonical := import("@platforma-sdk/workflow-tengo:canonical")
@@ -15,14 +16,13 @@ self.body(func(args) {
 
 	runDistance := exec.builder().
 		software(distanceSw).
-		mem("16GiB").
-		cpu(1).
+		resources({ onCPU: { cpu: 1, ram: resources.distanceRam(metrics, args.isSingleCell) } }).
 		arg("-i").arg("input.tsv").
 		arg("-o1").arg("full_result.tsv").
 		arg("--modality").arg(modality).
 		writeFile("metrics.json", canonical.encode(metrics)).
 		arg("-j").arg("metrics.json").
-		addFile("input.tsv", tsvFile).
+		addFile("input.tsv", tsvFile, { tag: "input" }).
 		saveFile("full_result.tsv").
 		run()
 

@@ -1,0 +1,24 @@
+canonical := import("@platforma-sdk/workflow-tengo:canonical")
+f := import("@platforma-sdk/workflow-tengo:exec.formula")
+units := import("@platforma-sdk/workflow-tengo:units")
+
+// The input TSV has one line per observation. Metrics that use the same
+// downsampling settings share the same data. The base covers sample pairs
+// over the measured range (up to 1,000 samples).
+distanceRam := func(metrics, isSingleCell) {
+	configs := {}
+	for metric in metrics {
+		configs[canonical.encode(metric.downsampling)] = true
+	}
+	bytesPerLine := (isSingleCell ? 3584 : 2048) + 224 * len(configs)
+	return f.lineCount("input").times(bytesPerLine).plus(f.gib(8)).
+		atLeast(f.gib(16)).staticFallback(f.gib(16))
+}
+
+// The output has at most one row per ordered sample pair and metric.
+restoreLabelsRam := func(samples, metrics) {
+	ram := 2 * units.GiB + samples * samples * metrics * units.KiB
+	return ram < 8 * units.GiB ? 8 * units.GiB : ram
+}
+
+export { distanceRam: distanceRam, restoreLabelsRam: restoreLabelsRam }

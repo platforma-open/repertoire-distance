@@ -144,6 +144,7 @@ wf.body(func(args) {
 	// Cache run-distance output; only this step should be deduped across identical tsv/metrics
 	runDistance := render.create(runDistanceTpl, {
 		tsv: tsv,
+		isSingleCell: isSingleCell,
 		metrics: args.metrics,
 		isPeptide: isPeptide
 	})

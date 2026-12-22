@@ -1,0 +1,26 @@
+test := import("@platforma-sdk/workflow-tengo:test")
+units := import("@platforma-sdk/workflow-tengo:units")
+f := import("@platforma-sdk/workflow-tengo:exec.formula")
+resources := import(":resources")
+
+evaluate := func(ram, lines) {
+	files := ["input.tsv"]
+	node := f.resolveAst(ram, { input: files }, files)
+	return f.evaluateResource(node, { lineCount: func(files) { return lines } }, "ram")
+}
+
+TestDistanceMemory := func() {
+	one := { downsampling: { type: "top", n: 100 } }
+	same := { downsampling: { n: 100, type: "top" } }
+	bulk := resources.distanceRam([one, same], false)
+	test.isEqual(16 * units.GiB, evaluate(bulk, 1))
+	test.isEqual(16 * units.GiB, f.fallbackOf(bulk))
+	test.isEqual(8 * units.GiB + 2272 * 10000000, evaluate(bulk, 10000000))
+	multi := resources.distanceRam([one, { downsampling: { type: "none" } }], true)
+	test.isEqual(8 * units.GiB + 4032 * 10000000, evaluate(multi, 10000000))
+}
+
+TestLabelMemory := func() {
+	test.isEqual(8 * units.GiB, resources.restoreLabelsRam(0, 0))
+	test.isEqual(2 * units.GiB + 24000000 * units.KiB, resources.restoreLabelsRam(1000, 24))
+}
