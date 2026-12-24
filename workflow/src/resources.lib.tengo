@@ -6,16 +6,20 @@ f := import("@platforma-sdk/workflow-tengo:exec.formula")
 units := import("@platforma-sdk/workflow-tengo:units")
 
 // The input TSV has one line per observation. Metrics that use the same
-// downsampling settings share the same data. The base covers sample pairs
-// over the measured range (up to 1,000 samples).
-distanceRam := func(metrics, isSingleCell) {
+// downsampling settings share the same data.
+distanceRam := func(metrics, isSingleCell, samples) {
 	configs := {}
 	for metric in metrics {
 		configs[canonical.encode(metric.downsampling)] = true
 	}
 	bytesPerLine := (isSingleCell ? 3584 : 2048) + 224 * len(configs)
-	return f.lineCount("input").times(bytesPerLine).plus(f.gib(8)).
-		atLeast(f.gib(16)).staticFallback(f.gib(16))
+	// Python retains both directions and the diagonal, with one value per
+	// metric for each pair. This cost is known even without line counts.
+	bytesPerPair := 2048 + 320 * len(metrics)
+	base := 8 * units.GiB + samples * samples * bytesPerPair
+	floor := 16 * units.GiB
+	return f.lineCount("input").times(bytesPerLine).plus(base).
+		atLeast(floor).staticFallback(base > floor ? base : floor)
 }
 
 // The mapping includes samples removed by the subset. Size the replacement

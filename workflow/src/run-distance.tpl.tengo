@@ -8,20 +8,19 @@ distanceSw := assets.importSoftware("@platforma-open/milaboratories.repertoire-d
 self.defineOutputs("fullResult")
 
 self.body(func(args) {
-	// processColumn passes TSV file in __value__ and metrics in __extra_metrics
-	tsvFile := args.tsv
+	samples := int(args.sampleStats.getDataAsJson().samples)
 	metrics := args.metrics
 	modality := args.isPeptide == true ? "peptide" : "antibody_tcr"
 
 	runDistance := resources.builder().
 		software(distanceSw).
-		resources({ onCPU: { cpu: 1, ram: resources.distanceRam(metrics, args.isSingleCell) } }).
+		resources({ onCPU: { cpu: 1, ram: resources.distanceRam(metrics, args.isSingleCell, samples) } }).
 		arg("-i").arg("input.tsv").
 		arg("-o1").arg("full_result.tsv").
 		arg("--modality").arg(modality).
 		writeFile("metrics.json", canonical.encode(metrics)).
 		arg("-j").arg("metrics.json").
-		addFile("input.tsv", tsvFile, { tag: "input" }).
+		addFile("input.tsv", args.tsv, { tag: "input" }).
 		saveFile("full_result.tsv").
 		run()
 

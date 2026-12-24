@@ -147,12 +147,17 @@ wf.body(func(args) {
 	if is_undefined(filterColumn) {
 		df = df.select(pt.sc.numeric().fillNull(""), pt.sc.string().fillNull(""))
 	}
-	df.select(fields...).save("result.tsv")
-	tsv := exportWf.run().getFile("result.tsv")
+	// Count distinct samples in the exported rows. A subset can remove
+	// every observation of a sample that is still present in the mapping.
+	rows := df.select(fields...)
+	rows.save("result.tsv")
+	rows.select(pt.col("sampleId").nUnique().alias("samples")).saveContent("samples.ndjson")
+	exported := exportWf.run()
 
 	// Cache run-distance output; only this step should be deduped across identical tsv/metrics
 	runDistance := render.create(runDistanceTpl, {
-		tsv: tsv,
+		tsv: exported.getFile("result.tsv"),
+		sampleStats: exported.getFileContent("samples.ndjson"),
 		isSingleCell: isSingleCell,
 		metrics: args.metrics,
 		isPeptide: isPeptide

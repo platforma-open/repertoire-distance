@@ -13,12 +13,25 @@ evaluate := func(ram, lines) {
 TestDistanceMemory := func() {
 	one := { downsampling: { type: "top", n: 100 } }
 	same := { downsampling: { n: 100, type: "top" } }
-	bulk := resources.distanceRam([one, same], false)
+	bulk := resources.distanceRam([one, same], false, 3)
 	test.isEqual(16 * units.GiB, evaluate(bulk, 1))
 	test.isEqual(16 * units.GiB, f.fallbackOf(bulk))
-	test.isEqual(8 * units.GiB + 2272 * 10000000, evaluate(bulk, 10000000))
-	multi := resources.distanceRam([one, { downsampling: { type: "none" } }], true)
-	test.isEqual(8 * units.GiB + 4032 * 10000000, evaluate(multi, 10000000))
+	test.isEqual(8 * units.GiB + 2272 * 10000000 + 9 * 2688, evaluate(bulk, 10000000))
+	multi := resources.distanceRam([one, { downsampling: { type: "none" } }], true, 10)
+	test.isEqual(8 * units.GiB + 4032 * 10000000 + 100 * 2688, evaluate(multi, 10000000))
+}
+
+TestPairMemory := func() {
+	// A shallow input can still have 36 million ordered pairs and 24 metrics.
+	metrics := []
+	for i := 0; i < 24; i++ {
+		metrics = append(metrics, { downsampling: { type: "none" } })
+	}
+	large := resources.distanceRam(metrics, false, 6000)
+	base := 8 * units.GiB + 36000000 * 9728
+	test.isEqual(base + 600001 * 2272, evaluate(large, 600001))
+	test.isEqual(base, f.fallbackOf(large))
+	test.isEqual(16 * units.GiB, evaluate(resources.distanceRam(metrics, false, 0), 1))
 }
 
 TestLabelMemory := func() {
