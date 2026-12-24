@@ -1,8 +1,7 @@
 resources := import(":resources")
 pt := import("@platforma-sdk/workflow-tengo:pt")
 strings := import("@platforma-sdk/workflow-tengo:strings")
-units := import("@platforma-sdk/workflow-tengo:units")
-// "hello world"
+exportInput := import(":export-input")
 wf := import("@platforma-sdk/workflow-tengo:workflow")
 assets:= import("@platforma-sdk/workflow-tengo:assets")
 render := import("@platforma-sdk/workflow-tengo:render")
@@ -133,26 +132,7 @@ wf.body(func(args) {
 		}
 	}
 
-	// A flat formula keeps the original TSV grant and enables PTabler retries.
-	ram := 16 * units.GiB
-	exportWf := pt.workflow().cpu(1).memSlope(0).memIntercept(ram).memFloor(ram)
-	input := primary
-	if !is_undefined(filterColumn) {
-		input = pt.p.inner(primary, pt.p.column("subset", filterColumn))
-		if len(entries) > 0 { input = pt.p.outer(input, entries...) }
-	} else if len(entries) > 0 {
-		input = pt.p.full(primary, entries...)
-	}
-	df := exportWf.frame(input)
-	if is_undefined(filterColumn) {
-		df = df.select(pt.sc.numeric().fillNull(""), pt.sc.string().fillNull(""))
-	}
-	// Count distinct samples in the exported rows. A subset can remove
-	// every observation of a sample that is still present in the mapping.
-	rows := df.select(fields...)
-	rows.save("result.tsv")
-	rows.select(pt.col("sampleId").nUnique().alias("samples")).saveContent("samples.ndjson")
-	exported := exportWf.run()
+	exported := exportInput(primary, entries, fields, filterColumn)
 
 	// Cache run-distance output; only this step should be deduped across identical tsv/metrics
 	runDistance := render.create(runDistanceTpl, {
