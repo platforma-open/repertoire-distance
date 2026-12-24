@@ -1,0 +1,27 @@
+self := import("@platforma-sdk/workflow-tengo:tpl")
+smart := import("@platforma-sdk/workflow-tengo:smart")
+pt := import("@platforma-sdk/workflow-tengo:pt")
+json := import("json")
+exportInput := import(":export-input")
+
+self.defineOutputs("all", "filtered")
+self.body(func(inputs) {
+	column := func(name, axes, data) {
+		return {
+			spec: {kind: "PColumn", name: name, valueType: "Int", axesSpec: axes},
+			data: smart.structBuilder({Name: "PColumnData/Json", Version: "1"},
+				json.encode({keyLength: len(axes), data: data})).lockAndBuild()
+		}
+	}
+	sample := {name: "sample", type: "String"}
+	key := {name: "key", type: "String"}
+	counts := column("count", [sample, key], {
+		`["a","x"]`: 1, `["a","y"]`: 2, `["b","z"]`: 3
+	})
+	subset := column("subset", [key], {`["x"]`: 1, `["y"]`: 1})
+	stats := func(filter) {
+		fields := [pt.sc.axis(sample).alias("sampleId"), pt.sc.axis(key).alias("key"), pt.col("count")]
+		return exportInput(pt.p.column("count", counts), [], fields, filter).getFileContent("samples.ndjson")
+	}
+	return {all: stats(undefined), filtered: stats(subset)}
+})
