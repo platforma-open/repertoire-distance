@@ -51,7 +51,7 @@
       "support": "mailto:support@milaboratories.com",
       "description": "Calculates pairwise similarity distances between clonotype or peptide repertoires using configurable overlap metrics (F1, F2, Jaccard, correlation) to compare composition across samples.",
       "longDescription": "file:../docs/description.md",
-      "changelog": "file:../CHANGELOG.md",
+      "changelog": "file:CHANGELOG.md",
       "tags": [
         "repertoire",
         "distance",

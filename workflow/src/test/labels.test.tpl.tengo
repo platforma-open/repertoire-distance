@@ -5,20 +5,35 @@ assets := import("@platforma-sdk/workflow-tengo:assets")
 render := import("@platforma-sdk/workflow-tengo:render")
 labels := assets.importTemplate(":deanonimization")
 
-self.defineOutputs("row")
+self.defineOutputs("small", "large", "empty")
 self.body(func(inputs) {
 	source := pt.workflow().cpu(1).mem("1GiB")
-	source.frame("sample1\tsample2\tmetric\tvalue\na\tb\tF1 CDR3aa\t0.25\n", {
+	source.frame("sample1\tsample2\tmetric\tvalue\n" +
+		"001\tb\tF1 CDR3aa\t0.25\n" +
+		"1\ts1999\tunknown\t0.50\n" +
+		"001\tb\tF1 CDR3aa\t0.25\n", {
 		xsvType: "tsv", inferSchema: false
 	}).save("subset.tsv")
-	result := render.createEphemeral(labels, {
-		runDistanceResult: source.run().getFile("subset.tsv"),
-		mapping: smart.createJsonResource({ a: "first", b: "second", c: "excluded" }),
-		metrics: [{ type: "F1", intersection: "CDR3aa" }],
-		isPeptide: false
-	})
-	check := pt.workflow().cpu(1).mem("1GiB")
-	check.frame(result.output("deanonimizedTsv"), {xsvType: "tsv", inferSchema: false}).
-		saveContent("row.ndjson")
-	return { row: check.run().getFileContent("row.ndjson") }
+	subset := source.run().getFile("subset.tsv")
+	check := func(mapping) {
+		result := render.createEphemeral(labels, {
+			runDistanceResult: subset,
+			mapping: smart.createJsonResource(mapping),
+			metrics: [{ type: "F1", intersection: "CDR3aa" }],
+			isPeptide: false
+		})
+		read := pt.workflow().cpu(1).mem("1GiB")
+		read.frame(result.output("deanonimizedTsv"), {xsvType: "tsv", inferSchema: false}).
+			saveContent("rows.ndjson")
+		return read.run().getFileContent("rows.ndjson")
+	}
+	large := { "001": "first", b: "second" }
+	for i := 2; i < 2000; i++ {
+		large["s" + string(i)] = "item" + string(i)
+	}
+	return {
+		small: check({ "001": "first", b: "second" }),
+		large: check(large),
+		empty: check({})
+	}
 })

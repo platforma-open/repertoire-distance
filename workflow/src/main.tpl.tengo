@@ -1,3 +1,7 @@
+resources := import(":resources")
+pt := import("@platforma-sdk/workflow-tengo:pt")
+strings := import("@platforma-sdk/workflow-tengo:strings")
+units := import("@platforma-sdk/workflow-tengo:units")
 // "hello world"
 wf := import("@platforma-sdk/workflow-tengo:workflow")
 assets:= import("@platforma-sdk/workflow-tengo:assets")
@@ -78,22 +82,14 @@ wf.body(func(args) {
 		traceSpec = f.spec
 	}
 
-	// Without a subset, the plain builder (unfiltered runs unchanged). With one, the abundance
-	// is the filtered primary and sequences and genes fill its rows.
-	table := is_undefined(filterColumn) ? pframes.tsvFileBuilder() : pframes.tableBuilder("tsv").setColumnJoin("left")
-	addColumn := undefined
-
-	table.setAxisHeader("pl7.app/sampleId", "sampleId")
-	if is_undefined(filterColumn) {
-		table.add({ spec: abundanceColumn.spec, data: anonymizedAbundanceData }, {header: "count"})
-		addColumn = table.add
-	} else {
-		table.addPrimary("main", {
-			__isPrimaryRef: "v1",
-			column: { spec: abundanceColumn.spec, data: anonymizedAbundanceData },
-			filter: filterColumn
-		}, {header: "count"})
-		addColumn = table.addColumn
+	primary := pt.p.column("count", { spec: abundanceColumn.spec, data: anonymizedAbundanceData })
+	entries := []
+	key := abundanceSpec.axesSpec[1]
+	keyLabel := is_undefined(filterColumn) ? strings.substituteSpecialCharacters(key.name) : key.annotations["pl7.app/label"]
+	fields := [pt.sc.axis(abundanceSpec.axesSpec[0]).alias("sampleId"), pt.sc.axis(key).alias(keyLabel), pt.col("count")]
+	addColumn := func(column, header) {
+		entries = append(entries, pt.p.column(header, column))
+		fields = append(fields, pt.col(header))
 	}
 
 	// Sequences share the same per-row axis (clonotypeKey / scClonotypeKey / variantKey) as
@@ -107,7 +103,7 @@ wf.body(func(args) {
 		for seqColumn in columns.getColumns("peptideSequences") {
 			alphabet := seqColumn.spec.domain["pl7.app/alphabet"]
 			header := (alphabet == "aminoacid") ? "PEPTIDEaa" : "PEPTIDEnt"
-			addColumn(seqColumn, {header: header})
+			addColumn(seqColumn, header)
 		}
 	} else {
 		for seqColumn in columns.getColumns("vdjSequences") {
@@ -116,10 +112,10 @@ wf.body(func(args) {
 					chain := seqColumn.spec.domain["pl7.app/vdj/scClonotypeChain"]
 					alphabet := seqColumn.spec.domain["pl7.app/alphabet"]
 					alphabetShort := (alphabet == "aminoacid") ? "aa" : "nt"
-					addColumn(seqColumn, {header: "CDR3 " + alphabetShort + " " + chain})
+					addColumn(seqColumn, "CDR3 " + alphabetShort + " " + chain)
 				}
 			} else {
-				addColumn(seqColumn, {header: seqColumn.spec.annotations["pl7.app/label"]})
+				addColumn(seqColumn, seqColumn.spec.annotations["pl7.app/label"])
 			}
 		}
 	}
@@ -129,17 +125,30 @@ wf.body(func(args) {
 			if isSingleCell {
 				if geneColumn.spec.domain["pl7.app/vdj/scClonotypeChain/index"] == "primary" {
 					chain := geneColumn.spec.domain["pl7.app/vdj/scClonotypeChain"]
-					addColumn(columns.getColumn(geneColumn.key), {header: geneColumn.spec.domain["pl7.app/vdj/reference"] + " " + chain})
+					addColumn(columns.getColumn(geneColumn.key), geneColumn.spec.domain["pl7.app/vdj/reference"] + " " + chain)
 				}
 			} else {
-				addColumn(geneColumn, {header: geneColumn.spec.domain["pl7.app/vdj/reference"]})
+				addColumn(geneColumn, geneColumn.spec.domain["pl7.app/vdj/reference"])
 			}
 		}
 	}
 
-	table.mem("16GiB")
-	table.cpu(1)	
-	tsv := table.build()
+	// A flat formula keeps the original TSV grant and enables PTabler retries.
+	ram := 16 * units.GiB
+	exportWf := pt.workflow().cpu(1).memSlope(0).memIntercept(ram).memFloor(ram)
+	input := primary
+	if !is_undefined(filterColumn) {
+		input = pt.p.inner(primary, pt.p.column("subset", filterColumn))
+		if len(entries) > 0 { input = pt.p.outer(input, entries...) }
+	} else if len(entries) > 0 {
+		input = pt.p.full(primary, entries...)
+	}
+	df := exportWf.frame(input)
+	if is_undefined(filterColumn) {
+		df = df.select(pt.sc.numeric().fillNull(""), pt.sc.string().fillNull(""))
+	}
+	df.select(fields...).save("result.tsv")
+	tsv := exportWf.run().getFile("result.tsv")
 
 	// Cache run-distance output; only this step should be deduped across identical tsv/metrics
 	runDistance := render.create(runDistanceTpl, {
@@ -168,7 +177,7 @@ wf.body(func(args) {
 		deanonimizedTsv,
 		"tsv",
 		helpers.getFullSpecs(abundanceSpec, args.metrics),
-		{ splitDataAndSpec: true, cpu: 1, mem: "16GiB" }
+		resources.importOptions(16)
 	)
 
 	trace := pSpec.makeTrace(

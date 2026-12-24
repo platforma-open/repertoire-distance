@@ -1,6 +1,5 @@
 self := import("@platforma-sdk/workflow-tengo:tpl")
 resources := import(":resources")
-exec := import("@platforma-sdk/workflow-tengo:exec")
 assets := import("@platforma-sdk/workflow-tengo:assets")
 canonical := import("@platforma-sdk/workflow-tengo:canonical")
 
@@ -14,7 +13,7 @@ self.body(func(args) {
 	metrics := args.metrics
 	modality := args.isPeptide == true ? "peptide" : "antibody_tcr"
 
-	runDistance := exec.builder().
+	runDistance := resources.builder().
 		software(distanceSw).
 		resources({ onCPU: { cpu: 1, ram: resources.distanceRam(metrics, args.isSingleCell) } }).
 		arg("-i").arg("input.tsv").

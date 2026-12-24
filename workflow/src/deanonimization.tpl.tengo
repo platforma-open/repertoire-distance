@@ -1,3 +1,5 @@
+json := import("json")
+text := import("text")
 self := import("@platforma-sdk/workflow-tengo:tpl")
 smart := import("@platforma-sdk/workflow-tengo:smart")
 feats := import("@platforma-sdk/workflow-tengo:feats")
@@ -115,10 +117,21 @@ self.body(func(args) {
 			inferSchema: false
 		})
 		
-		// Replace values in sample1, sample2, and metric columns based on mapping
+		// Large sample mappings overflow the template stack when encoded as
+		// nested conditions. Reuse one lookup table for both sample columns.
+		if len(mappingJson) > 0 {
+			rows := []
+			for id, label in mappingJson {
+				rows = append(rows, string(json.encode({id: id, label: label})))
+			}
+			lookup := wf.frame(text.join(rows, "\n"), {format: "ndjson"})
+			for sample in ["sample1", "sample2"] {
+				df = df.join(lookup, {how: "left", leftOn: sample, rightOn: "id"}).
+					withColumns(pt.col("label").fillNull(pt.col(sample)).alias(sample)).
+					select("sample1", "sample2", "metric", "value")
+			}
+		}
 		df = df.withColumns(
-			buildReplaceExpression(pt.col("sample1"), mappingJson).alias("sample1"),
-			buildReplaceExpression(pt.col("sample2"), mappingJson).alias("sample2"),
 			buildReplaceExpression(
 				pt.col("metric"),
 				buildMetricMapping(metrics, isPeptide)
